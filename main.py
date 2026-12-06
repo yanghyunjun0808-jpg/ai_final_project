@@ -68,35 +68,43 @@ def 표_찍기(제목, 표, 단위):
     for 분류 in sorted(표, key=lambda k: -표[k]):        
         print("  %-12s %10s %s" % (분류, format(표[분류], ","), 단위))
         
+def 창(합계, 단위='원'):
+    # 작은 창에 분류별 합계를 띄운다. 창을 닫아야 프로그램이 끝난다.
+    try:
+        import tkinter as tk
+    except ImportError:
+        print('(tkinter 가 없어 창은 건너뜁니다)')
+        return
+    try:
+        루트 = tk.Tk()
+    except tk.TclError:
+        print('(화면이 없어 창은 건너뜁니다)')
+        return
+    루트.title('분류별 합계')
+    for 분류, 값 in sorted(합계.items(), key=lambda x: -x[1]):
+        tk.Label(루트, text=f'{분류}   {값:,} {단위}',
+                 font=('맑은 고딕', 14)).pack(anchor='w', padx=20, pady=4)
+    tk.Label(루트, text=f'전체 합계   {sum(합계.values()):,} {단위}',
+             font=('맑은 고딕', 14, 'bold')).pack(anchor='w', padx=20, pady=8)
+    루트.mainloop()                  # 창을 닫을 때까지 여기서 멈춤
+
+
 def 분석하고_출력하기(남김, 설정):
-    """분류별 합계 · 건수 · 최댓값과 전체 평균을 화면에 찍는다."""
-    단위 = 설정["단위"]
-
-    print()
-    print("[분류별 합계]")
-    합계 = {}
-    for 날짜, 분류, 값 in 남김:
-        if 분류 not in 합계:
-            합계[분류] = 0
-        합계[분류] = 합계[분류] + 값
-    for 분류 in sorted(합계, key=lambda k: -합계[k]):
-        print("  %-12s %10s %s" % (분류, format(합계[분류], ","), 단위))
-
-def 분석하고_출력하기(남김, 설정):    
-    """분류별 합계 · 건수 · 최댓값과 전체 평균을 화면에 찍는다."""    
-    단위 = 설정["단위"]
+    단위 = 설정['단위']
     묶음 = 묶기(남김)
-    표_찍기("분류별 합계", {k: v[0] for k, v in 묶음.items()}, 단위)
-    표_찍기("분류별 건수", {k: v[1] for k, v in 묶음.items()}, "건")
-    표_찍기("분류별 최댓값", {k: v[2] for k, v in 묶음.items()}, 단위)
-    print()                         # ← 여기부터 아래는 원래와 같음
+    합계 = {k: v[0] for k, v in 묶음.items()}          # 새 줄
+    표_찍기('분류별 합계', 합계, 단위)
+    표_찍기('분류별 건수', {k: v[1] for k, v in 묶음.items()}, '건')
+    표_찍기('분류별 최댓값', {k: v[2] for k, v in 묶음.items()}, 단위)
+    print()
     if len(남김) > 0:
         전체합 = 0
         for 날짜, 분류, 값 in 남김:
             전체합 = 전체합 + 값
-        print("전체 평균: %.1f %s" % (전체합 / len(남김), 단위))
+        print('전체 평균: %.1f %s' % (전체합 / len(남김), 단위))
     else:
-        print("전체 평균: 분석할 행이 없습니다")
+        print('전체 평균: 분석할 행이 없습니다')
+    창(합계, 단위)                                      # 맨 마지막 줄
 
 
 def main():
